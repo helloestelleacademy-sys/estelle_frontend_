@@ -19,7 +19,7 @@ export function Pricing() {
             <h3 className="mt-4 text-4xl font-bold">₦100,000</h3>
             <p className="mt-2 text-sm text-white/60">Instead of ₦120,000 when bought individually</p>
             <p className="mt-4 leading-relaxed text-white/75">Get access to the complete twelve-course bundle.</p>
-            <p className="mt-8 rounded-xl border border-white/20 px-5 py-3 text-center text-sm font-semibold text-white/75">Checkout coming soon</p>
+            <a href="https://nestuge.com/estellelearning" className="mt-8 inline-flex min-h-12 items-center justify-center rounded-xl bg-gold px-5 font-bold text-plum transition hover:brightness-105">Continue to payment <span className="ml-2" aria-hidden="true">↗</span></a>
           </article>
         </div>
       </div>

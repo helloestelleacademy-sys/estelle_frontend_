@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { ScreenLoader } from "@/components/ui/loading";
 import { api, session, setAccount, ApiError } from "@/lib/api";
 import { ArrowLeft, Award, Check, CheckCircle2, Circle, Clock, Gem, Link2, PenTool, Sparkles, Target, X, XCircle, Zap } from "lucide-react";
 import { unitOne, type Profile } from "@/lib/journey";
@@ -49,7 +50,7 @@ export function MissionFlow({ missionId }: { missionId: string }) {
 
 
 
-  if (!ready || !profile) return <div className="min-h-dvh bg-[#faf8fd] p-8" role="status">{loadError || "Loading your account…"}</div>;
+  if (!ready || !profile) return loadError ? <div className="min-h-dvh bg-[#faf8fd] p-8" role="alert">{loadError}</div> : <ScreenLoader label="Loading your mission" />;
   if (!mission || !content) {
     return (
       <Shell title="Mission" onBack={() => router.push("/path")}>

@@ -1,35 +1,28 @@
-import * as A from "@/lib/assets";
+import Image from "next/image";
 
-const quotes = [
-  { text: "I'm a freelancer and Estelle premium plan has motivated me to build my personal brand, through their 1-1 hands-on mentorship.", name: "Chinonyerem" },
-  { text: "I'm a freelancer and Estelle premium plan has motivated me to build my personal brand, through their 1-1 hands-on mentorship.", name: "Chinonyerem" },
-];
-
-/** Figma 174:309–319: two 780px cards, the second bleeding off the right edge. */
 export function Testimonials() {
   return (
-    <section className="overflow-hidden bg-[#faf8fd] pt-20 lg:pt-[67px]">
-      <h2 className="text-center text-[32px] font-semibold text-brand sm:text-[44.629px] lg:-translate-x-[2px]" data-reveal>
-        TESTIMONIAL
-      </h2>
-      <div className="mx-auto max-w-[1440px]">
-        <div
-          className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] lg:mt-[41px] lg:gap-[33px] lg:overflow-visible lg:pl-[47px]"
-          data-lenis-prevent-touch
-        >
-          {quotes.map((q, i) => (
-            <figure
-              key={i}
-              className="relative flex w-[88vw] max-w-[780px] shrink-0 snap-start flex-col justify-between rounded-[28px] bg-white px-6 py-8 lg:h-[359px] lg:w-[780px] lg:px-[37px] lg:pt-[47px] lg:pb-[52px]"
-              data-reveal-item
-            >
-              <blockquote className="max-w-[680px] text-lg text-black sm:text-[28.186px]">{q.text}</blockquote>
-              <figcaption className="mt-6 flex items-center gap-[14.828px]">
-                <img src={A.imgEllipse143} alt="" width={96.536} height={96.536} className="size-16 sm:size-[96.536px]" />
-                <span className="text-lg font-medium text-plum sm:text-[28.186px]">{q.name}</span>
-              </figcaption>
-            </figure>
-          ))}
+    <section className="bg-[#faf8fd] px-5 py-20 sm:px-8 lg:py-28" aria-labelledby="testimonials-heading">
+      <div className="mx-auto max-w-[1200px]">
+        <div data-reveal>
+          <p className="text-xs font-bold tracking-[0.16em] text-brand uppercase">Learner stories</p>
+          <h2 id="testimonials-heading" className="mt-4 font-serif text-3xl leading-tight font-bold text-plum sm:text-5xl">Their stories, in their words.</h2>
+        </div>
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
+          <figure className="rounded-[24px] border border-[#e5dced] bg-white p-5 shadow-[0_12px_40px_rgba(52,30,76,0.06)] sm:p-8" data-reveal-item>
+            <figcaption className="flex items-center gap-4 rounded-2xl border border-plum/10 bg-[#faf8fd] p-4">
+              <Image src="/assets/testimonial-gift.jpeg" alt="Gift Chukwuma" width={72} height={72} className="size-[72px] shrink-0 rounded-full object-cover object-[center_38%]" />
+              <div><p className="text-lg font-bold text-plum">Gift Chukwuma</p><p className="mt-1 text-sm leading-relaxed text-plum/65">Digital Marketer · Ex Mainstack (Nigeria)</p></div>
+            </figcaption>
+            <p className="mt-7 text-xs font-bold tracking-[0.14em] text-brand uppercase">Personal brand growth</p>
+            <blockquote className="mt-4 text-base leading-[1.8] text-plum/85 sm:text-lg">“I joined Estelle Mentorship &amp; took the courses. In less than 30 days, my LinkedIn personal brand had a 25% increase in followers, 307.83% increase in impressions &amp; engagement, booked 5 clients for social media strategy consultation, speaking invitation, a full time job offer even without applying and other opportunities.”</blockquote>
+          </figure>
+          <figure className="rounded-[24px] border border-[#e5dced] bg-white p-5 shadow-[0_12px_40px_rgba(52,30,76,0.06)] sm:p-8" data-reveal-item>
+            <figcaption className="flex items-center gap-4 rounded-2xl border border-plum/10 bg-[#faf8fd] p-4">
+              <Image src="/assets/testimonial-komal.jpeg" alt="Komal Vivek" width={72} height={72} className="size-[72px] shrink-0 rounded-full object-cover object-[center_38%]" />
+              <div><p className="text-lg font-bold text-plum">Komal Vivek</p><p className="mt-1 text-sm leading-relaxed text-plum/65">Content Writer (India)</p></div>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>

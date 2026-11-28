@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import { ScreenLoader } from "@/components/ui/loading";
 import { api, session, setAccount, logout, ApiError } from "@/lib/api";
 import { missionContent } from "@/lib/missions";
 import { useRouter } from "next/navigation";
@@ -66,7 +67,7 @@ export function PathDashboard() {
     if (authenticated && profile === null) router.replace("/onboarding");
   }, [authenticated, profile, router]);
 
-  if (!authenticated || !profile) return <div className="min-h-dvh bg-[#faf8fd] p-8" role="status">{loadError || "Loading your account…"}</div>;
+  if (!authenticated || !profile) return loadError ? <div className="min-h-dvh bg-[#faf8fd] p-8" role="alert">{loadError}</div> : <ScreenLoader label="Loading your dashboard" />;
 
   const cls = classes.find((c) => c.id === profile.classId)!;
   const level = Math.floor(profile.xp / LEVEL_XP) + 1;

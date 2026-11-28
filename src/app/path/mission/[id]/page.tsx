@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { ScreenLoader } from "@/components/ui/loading";
 import { MissionFlow } from "@/components/app/mission-flow";
 import { unitOne } from "@/lib/journey";
 
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/path/mission/[id]
 
 export default function MissionPage({ params }: PageProps<"/path/mission/[id]">) {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-[#faf8fd]" />}>
+    <Suspense fallback={<ScreenLoader label="Loading your mission" />}>
       {params.then(({ id }) => (
         <MissionFlow missionId={id} />
       ))}

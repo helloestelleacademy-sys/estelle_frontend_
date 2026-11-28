@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Lock } from "lucide-react";
+import { Spinner } from "@/components/ui/loading";
 import { Logo } from "@/components/landing/logo";
 import { cn } from "@/lib/utils";
 
@@ -152,7 +153,7 @@ export function TermsCheckbox({ checked, onChange }: { checked: boolean; onChang
   );
 }
 
-export function ContinueButton({ disabled }: { disabled?: boolean }) {
+export function ContinueButton({ disabled, loading }: { disabled?: boolean; loading?: boolean }) {
   return (
     <button
       type="submit"

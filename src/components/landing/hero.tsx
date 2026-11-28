@@ -1,6 +1,7 @@
 import * as A from "@/lib/assets";
 import { Logo } from "./logo";
 import { ProfileCard } from "./profile-card";
+import { StartQuestForm } from "./start-quest";
 
 const navLinks = [
   { label: "About", href: "#about" },
@@ -58,7 +59,7 @@ export function Hero() {
           {/* Left column */}
           <div className="lg:w-[688px] lg:shrink-0">
             <h1
-              className="relative font-serif text-[40px] leading-[1.2] font-bold text-plum sm:text-[56px] lg:-ml-[2px] lg:text-[64px]"
+              className="relative font-serif text-[32px] leading-[1.2] font-bold text-plum sm:text-[56px] lg:-ml-[2px] lg:text-[64px]"
               data-reveal
             >
               You already have the skill, build your{" "}
@@ -77,29 +78,7 @@ export function Hero() {
               courses and resources.
             </p>
 
-            {/* 174:38 email + CTA */}
-            <form
-              className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-[24px] lg:mt-[61px] lg:ml-[5px]"
-              action="#"
-              data-reveal
-            >
-              <label className="flex h-[60px] w-full items-center gap-[10px] rounded-[12px] border-2 border-plum/50 pl-[24px] pr-4 sm:min-w-0 sm:flex-1 sm:w-auto lg:max-w-[441px]">
-                <img src={A.imgEnvelopeSimple} alt="" width={32} height={32} className="size-8 shrink-0" />
-                <span className="sr-only">Email address</span>
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="Email Address"
-                  className="w-full bg-transparent text-lg text-plum outline-none placeholder:text-plum/50 sm:text-[21.642px]"
-                />
-              </label>
-              <button
-                type="submit"
-                className="btn-effect flex h-[60px] shrink-0 items-center justify-center rounded-[10.251px] bg-gold px-10 text-lg font-medium text-plum drop-shadow-[0px_2px_1px_#f4d03e] transition-transform hover:-translate-y-0.5 sm:w-[201px] sm:text-[21.642px]"
-              >
-                Start Quest
-              </button>
-            </form>
+            <div data-reveal><StartQuestForm /></div>
 
             {/* 174:48 lifetime access */}
             <div className="mt-8 flex items-center gap-4 sm:gap-[24px] lg:mt-[45px]" data-reveal>

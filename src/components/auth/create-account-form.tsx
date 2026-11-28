@@ -83,7 +83,7 @@ export function CreateAccountForm() {
             </div>
             <TermsCheckbox checked={agreed} onChange={setAgreed} />
             {error && <p role="alert" className="text-red-700">{error}</p>}
-            <ContinueButton disabled={busy} />
+            <ContinueButton disabled={busy} loading={busy} />
           </div>
         </div>
       </form>

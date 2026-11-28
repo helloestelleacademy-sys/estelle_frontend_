@@ -75,7 +75,7 @@ export function SignInForm() {
 
         <TermsCheckbox checked={agreed} onChange={setAgreed} />
         {error && <p role="alert" className="text-red-700">{error}</p>}
-        <ContinueButton disabled={busy} />
+        <ContinueButton disabled={busy} loading={busy} />
 
         <div className="flex w-full flex-col items-center gap-[40px]">
           <OrDivider />

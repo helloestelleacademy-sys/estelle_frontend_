@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { ScreenLoader, Spinner } from "@/components/ui/loading";
 import { api, session, setAccount, ApiError } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import {
@@ -82,7 +83,7 @@ export function Onboarding() {
     setStep(STEPS);
   }
 
-  if (!ready) return <div className="min-h-dvh bg-[#faf8fd] p-8" role="status">{error || "Loading your onboarding…"}</div>;
+  if (!ready) return error ? <div className="min-h-dvh bg-[#faf8fd] p-8" role="alert">{error}</div> : <ScreenLoader label="Loading onboarding" />;
 
   if (step === STEPS) {
     return (
@@ -234,12 +235,11 @@ export function Onboarding() {
         <div className="mx-auto w-full max-w-[720px] px-4 py-4 sm:px-6 sm:py-5">
           <button
             type="button"
-            disabled={!chosen}
+            disabled={!chosen || busy}
             onClick={next}
             className="btn-effect flex h-14 w-full items-center justify-center gap-2 rounded-[12px] bg-plum text-lg font-semibold text-white transition-[transform,background-color] hover:-translate-y-0.5 disabled:translate-y-0 disabled:cursor-not-allowed disabled:bg-plum/15 disabled:text-plum/40 disabled:shadow-none"
           >
-            {chosen ? cta : "Make a choice to continue"}
-            {chosen && <ArrowRight className="size-5" />}
+            {busy ? <><Spinner /> <span className="sr-only">Saving your choice</span></> : <>{chosen ? cta : "Make a choice to continue"}{chosen && <ArrowRight className="size-5" />}</>}
           </button>
         </div>
       </footer>
