@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { saveName } from "@/lib/journey";
+import { api } from "@/lib/api";
 import {
   AuthShell,
   ContinueButton,
@@ -19,6 +19,8 @@ const plumBorder = "border-plum";
 
 /** Figma 168:622 */
 export function CreateAccountForm() {
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const router = useRouter();
 
@@ -26,12 +28,14 @@ export function CreateAccountForm() {
     <AuthShell panel={{ left: 16, width: 1050, height: 1536, border: 2 }}>
       <form
         className="flex w-full max-w-[568px] flex-col items-center gap-[34px]"
-        onSubmit={(e) => {
-          e.preventDefault();
-          // TODO: POST to the estelle-main-backend sign-up endpoint, then continue on success.
-          const name = new FormData(e.currentTarget).get("name");
-          if (typeof name === "string") saveName(name.trim());
-          router.push("/onboarding");
+        onSubmit={async (e) => {
+          e.preventDefault(); setBusy(true); setError("");
+          const form = new FormData(e.currentTarget); const names = String(form.get("name") || "").trim().split(/\s+/);
+          if (names.length < 2) { setError("Please enter your first and last name."); setBusy(false); return; }
+          try {
+            await api("/auth/register", {method: "POST", body: JSON.stringify({firstName: names[0], lastName: names.slice(1).join(" "), email: form.get("email"), password: form.get("password"), phoneNo: form.get("phone")})});
+            router.push("/sign-in?registered=1");
+          } catch (err) { setError(err instanceof Error ? err.message : "Registration failed."); } finally { setBusy(false); }
         }}
       >
         <h1 className="w-full text-center text-[32px] leading-[1.2] font-semibold text-plum sm:text-[40px]">Create Account</h1>
@@ -73,24 +77,13 @@ export function CreateAccountForm() {
                   placeholder="+234 817 8887 98"
                 />
               </Field>
-              <Field label="Country" gap={37} htmlFor="country">
-                <IconInput
-                  id="country"
-                  name="country"
-                  autoComplete="country-name"
-                  icon="/figma/auth/flag-au.svg"
-                  iconSize={18}
-                  borderClass={plumBorder}
-                  className="gap-[10px]"
-                  placeholder="Australia"
-                />
-              </Field>
               <Field label="Password" gap={37} htmlFor="password">
                 <PasswordInput id="password" name="password" autoComplete="new-password" required placeholder="••••••••••••" borderClass={plumBorder} />
               </Field>
             </div>
             <TermsCheckbox checked={agreed} onChange={setAgreed} />
-            <ContinueButton />
+            {error && <p role="alert" className="text-red-700">{error}</p>}
+            <ContinueButton disabled={busy} />
           </div>
         </div>
       </form>

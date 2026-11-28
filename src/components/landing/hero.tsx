@@ -61,14 +61,12 @@ export function Hero() {
               className="relative font-serif text-[40px] leading-[1.2] font-bold text-plum sm:text-[56px] lg:-ml-[2px] lg:text-[64px]"
               data-reveal
             >
-              Build a personal brand that becomes{" "}
-              <span className="whitespace-nowrap">
-                a{" "}
-                <span className="relative inline-block">
-                  {/* 174:54 gold highlight */}
-                  <span aria-hidden className="absolute inset-x-[-6px] top-[0.09em] bottom-[-0.02em] bg-gold" />
-                  <span className="relative">legacy</span>
-                </span>
+              You already have the skill, build your{" "}
+              <span className="box-decoration-clone bg-gold px-1">personal brand</span>{" "}
+              and tell your{" "}
+              <span className="relative inline-block">
+                <span aria-hidden className="absolute inset-x-[-6px] top-[0.09em] bottom-[-0.02em] bg-gold" />
+                <span className="relative">story</span>
               </span>
             </h1>
             <p
@@ -85,7 +83,7 @@ export function Hero() {
               action="#"
               data-reveal
             >
-              <label className="flex h-[60px] w-full items-center gap-[10px] rounded-[12px] border-2 border-plum/50 pl-[24px] pr-4 sm:w-[441px]">
+              <label className="flex h-[60px] w-full items-center gap-[10px] rounded-[12px] border-2 border-plum/50 pl-[24px] pr-4 sm:min-w-0 sm:flex-1 sm:w-auto lg:max-w-[441px]">
                 <img src={A.imgEnvelopeSimple} alt="" width={32} height={32} className="size-8 shrink-0" />
                 <span className="sr-only">Email address</span>
                 <input

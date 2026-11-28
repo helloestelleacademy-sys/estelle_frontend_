@@ -175,24 +175,7 @@ export function OrDivider() {
 }
 
 export function SocialButtons() {
-  return (
-    <div className="flex items-center gap-[40px]">
-      <button
-        type="button"
-        aria-label="Continue with Google"
-        className="relative size-[64px] rounded-full border border-[#caa0ff] transition-colors hover:bg-[#caa0ff]/15 sm:size-[76px]"
-      >
-        <img src="/figma/auth/google.svg" alt="" className="absolute inset-[22.37%_23.68%_25%_23.68%]" />
-      </button>
-      <button
-        type="button"
-        aria-label="Continue with LinkedIn"
-        className="relative size-[64px] rounded-full border border-[#caa0ff] transition-colors hover:bg-[#caa0ff]/15 sm:size-[76px]"
-      >
-        <img src="/figma/auth/linkedin.svg" alt="" className="absolute top-[22.4%] left-[23.7%] size-[52.6%]" />
-      </button>
-    </div>
-  );
+  return <p className="text-center text-sm text-plum/60">Google and LinkedIn sign-in are coming soon.</p>;
 }
 
 /**

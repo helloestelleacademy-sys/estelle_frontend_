@@ -10,9 +10,8 @@ const faqs: { q: string; a?: string }[] = [
     q: "What do I gain in building my Personal Brand?",
     a: "Building your Personal brand with Estelle will help you build a legacy brand that impacts people through our experiences and story.",
   },
-  { q: "Will I save money with Estelle?" },
-  { q: "How many courses are in the Basic Plan?" },
-  { q: "How many courses are in the Premium Plan?" },
+  { q: "How much does a course cost?", a: "Each course costs ₦10,000, from level 1 through level 12." },
+  { q: "Is there a bundle?", a: "Yes. All 12 courses cost ₦100,000 as a bundle, saving ₦20,000 compared with buying each course individually." },
   { q: "What does my Organization gain?" },
 ];
 

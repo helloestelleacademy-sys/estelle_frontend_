@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { useLocalValue } from "@/lib/use-local";
+import { useEffect, useState, type ReactNode } from "react";
+import { api, session, setAccount, ApiError } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import {
   Backpack,
@@ -28,7 +28,6 @@ import {
   levels,
   platforms,
   pledges,
-  saveProfile,
   type ClassId,
   type LevelId,
   type PlatformId,
@@ -44,30 +43,46 @@ const STEPS = 4;
 
 export function Onboarding() {
   const router = useRouter();
+  const [ready, setReady] = useState(false);
+  const [name, setName] = useState<string>();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
   const [classId, setClassId] = useState<ClassId>();
   const [levelId, setLevelId] = useState<LevelId>();
   const [platformId, setPlatformId] = useState<PlatformId>();
   const [pledgeId, setPledgeId] = useState<PledgeId>();
-  const name = useLocalValue("estelle.name") || undefined;
+  useEffect(() => { (async () => {
+    try {
+      const user = await session(); setAccount(user); setName(`${user.firstName} ${user.lastName}`);
+      const { onboarding } = await api<{onboarding: {classId?: ClassId; levelId?: LevelId; platformId?: PlatformId; pledgeId?: PledgeId; completedAt?: string} | null}>("/auth/onboarding", {}, true);
+      if (onboarding) {
+        setClassId(onboarding.classId); setLevelId(onboarding.levelId); setPlatformId(onboarding.platformId); setPledgeId(onboarding.pledgeId);
+        const missing = [onboarding.classId, onboarding.levelId, onboarding.platformId, onboarding.pledgeId].findIndex(value => !value);
+        setStep(onboarding.completedAt ? 0 : missing < 0 ? 3 : missing);
+      }
+      setReady(true);
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) router.replace("/sign-in");
+      else setError("Unable to load your onboarding. Please refresh and try again.");
+    }
+  })(); }, [router]);
 
   const chosen = [classId, levelId, platformId, pledgeId][step];
   const cls = classes.find((c) => c.id === classId);
 
-  function next() {
+  async function next() {
+    if (busy || !chosen) return;
+    setBusy(true); setError("");
+    const keys = ["classId", "levelId", "platformId", "pledgeId"];
+    try { await api("/auth/onboarding", {method: "PATCH", body: JSON.stringify({[keys[step]]: chosen, ...(step === STEPS - 1 ? {complete: true} : {})})}, true); }
+    catch (err) { setError(err instanceof Error ? err.message : "Unable to save your choices."); setBusy(false); return; }
+    setBusy(false);
     if (step < STEPS - 1) return setStep(step + 1);
-    saveProfile({
-      name,
-      classId: classId!,
-      levelId: levelId!,
-      platformId: platformId!,
-      pledgeId: pledgeId!,
-      xp: cls?.xp ?? 0,
-      completed: [],
-      streak: 0,
-    });
     setStep(STEPS);
   }
+
+  if (!ready) return <div className="min-h-dvh bg-[#faf8fd] p-8" role="status">{error || "Loading your onboarding…"}</div>;
 
   if (step === STEPS) {
     return (
@@ -86,6 +101,7 @@ export function Onboarding() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#faf8fd]">
+      {error && <p role="alert" className="p-4 text-center text-red-700">{error}</p>}
       {/* top bar: back · progress · step */}
       <header className="mx-auto flex w-full max-w-[720px] items-center gap-4 px-4 pt-5 sm:px-6 sm:pt-8">
         <button

@@ -95,7 +95,7 @@ export function LevelUp() {
   return (
     <section className="relative bg-[#faf8fd] pt-16 lg:pt-[65px]">
       {/* 174:96 / 174:98 / 174:99 — heading is centred at x=796 of the 1440 frame */}
-      <div className="px-4 text-center lg:translate-x-[76px]" data-reveal>
+      <div className="mx-auto max-w-[900px] px-4 text-center" data-reveal>
         <h2 className="relative inline-block font-serif text-[30px] leading-[1.3] font-bold tracking-[0.96px] text-plum sm:text-[48px] sm:leading-[44px]">
           Don&apos;t just learn. <span className="relative inline-block">Level Up.
             <img

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { useLocalValue } from "@/lib/use-local";
+import { useEffect, useState, type ReactNode } from "react";
+import { api, session, setAccount, logout, ApiError } from "@/lib/api";
 import { missionContent } from "@/lib/missions";
 import { useRouter } from "next/navigation";
 import {
@@ -45,22 +45,28 @@ const nav = [
 
 export function PathDashboard() {
   const router = useRouter();
-  const raw = useLocalValue("estelle.profile");
-  const profile = useMemo<Profile | null | undefined>(() => {
-    if (raw === undefined) return undefined;
+  const [loadError, setLoadError] = useState("");
+  const [authenticated, setAuthenticated] = useState(false);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  useEffect(() => { (async () => {
     try {
-      return raw ? (JSON.parse(raw) as Profile) : null;
-    } catch {
-      return null;
+      const user = await session(); setAccount(user);
+      const { profile } = await api<{profile: Profile}>("/auth/journey", {}, true);
+      setProfile(profile);
+      setAuthenticated(true);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) router.replace("/sign-in");
+      else if (err instanceof ApiError && err.status === 403) router.replace("/onboarding");
+      else setLoadError("Unable to load your account. Please refresh and try again.");
     }
-  }, [raw]);
+  })(); }, [router]);
   const [open, setOpen] = useState<Mission | null>(null);
 
   useEffect(() => {
-    if (profile === null) router.replace("/onboarding");
-  }, [profile, router]);
+    if (authenticated && profile === null) router.replace("/onboarding");
+  }, [authenticated, profile, router]);
 
-  if (!profile) return <div className="min-h-dvh bg-[#faf8fd]" />;
+  if (!authenticated || !profile) return <div className="min-h-dvh bg-[#faf8fd] p-8" role="status">{loadError || "Loading your account…"}</div>;
 
   const cls = classes.find((c) => c.id === profile.classId)!;
   const level = Math.floor(profile.xp / LEVEL_XP) + 1;
@@ -93,24 +99,26 @@ export function PathDashboard() {
             </Link>
           ))}
         </nav>
-        <div className="mt-auto rounded-[16px] bg-plum p-4 text-white">
-          <p className="text-sm font-semibold">Go Premium</p>
-          <p className="mt-1 text-xs leading-relaxed text-white/70">1-1 mentorship and all 9 courses.</p>
+        <button type="button" onClick={async () => { try { await logout(); router.replace("/sign-in"); } catch { alert("Could not sign out. Please try again."); } }} className="mt-auto mb-4 rounded-xl border border-plum/15 px-4 py-3 text-left text-sm font-semibold hover:bg-plum/5">Sign out</button>
+        <div className="rounded-[16px] bg-plum p-4 text-white">
+          <p className="text-sm font-semibold">Explore the bundle</p>
+          <p className="mt-1 text-xs leading-relaxed text-white/70">All 12 courses for ₦100,000.</p>
           <Link href="/#pricing" className="mt-3 inline-flex rounded-[10px] bg-gold px-3 py-1.5 text-xs font-bold text-plum">
-            See plans
+            See pricing
           </Link>
         </div>
       </aside>
 
       <div className="lg:pl-[240px]">
         {/* Top stats bar (mobile + tablet) */}
-        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-plum/8 bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-plum/8 bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
           <Avatar name={profile.name} level={level} />
           <div className="min-w-0">
             <p className="truncate text-[15px] font-semibold">{profile.name ?? "You"}</p>
             <p className="text-xs text-plum/55">{cls.title} path</p>
           </div>
-          <div className="ml-auto flex items-center gap-1 rounded-full border border-plum/8 bg-white px-1 py-1">
+          <button type="button" onClick={async () => { try { await logout(); router.replace("/sign-in"); } catch { alert("Could not sign out. Please try again."); } }} className="ml-auto shrink-0 text-xs font-semibold text-brand">Sign out</button>
+          <div className="flex shrink-0 items-center gap-1 rounded-full border border-plum/8 bg-white px-1 py-1">
             <Stat icon={<Flame className="size-4 text-[#f97316]" />} value={profile.streak} label="day streak" />
             <Stat icon={<Sparkles className="size-4 text-[#e0a800]" />} value={profile.xp} label="XP" />
           </div>
@@ -257,7 +265,7 @@ function PathMap({
         const isCurrent = i === current;
         const locked = !done && !isCurrent;
         return (
-          <li key={m.id} className="flex flex-col items-center" style={{ transform: `translateX(${offsets[i % offsets.length]}px)` }}>
+          <li key={m.id} className="flex flex-col items-center" style={{ transform: `translateX(clamp(-56px, ${offsets[i % offsets.length]}px, 56px))` }}>
             {i === 3 && (
               <div className="mb-8 grid size-16 place-items-center rounded-[18px] bg-plum/8 text-plum/35" title="Reward chest — unlocks after Build Your Voice">
                 <Gift className="size-8" />

@@ -1,79 +1,68 @@
-import * as A from "@/lib/assets";
+"use client";
+
+import { useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 
 const courses = [
-  { level: "Starter", title: "Identifying your unfair advantage", time: "15m", difficulty: "Easy", dot: A.imgEllipse140, tag: "Free", xp: false, locked: false },
-  { level: "Pro", title: "LinkedIn Algorithm Mastery", time: "15m", difficulty: "Hard", dot: A.imgEllipse141, tag: "500 XP", xp: true, locked: false },
-  { level: "Advanced", title: "Client Conversion System", time: "60m", difficulty: "Hard", dot: A.imgEllipse142, tag: "700 XP", xp: true, locked: true },
+  'Building Your Personal Branding Core',
+  'Optimize Your LinkedIn Profile for AI & SEO Visibility',
+  'Become a Thought Leader on LinkedIn',
+  'Mastering Your Ideal Client Profile',
+  'Positioning Your Personal Brand',
+  'Client Content Attraction & Strategy',
+  'Growth & Personal Brand Visibility',
+  'Building a Community with Your Personal Brand',
+  'Lead Generation with Your Personal Brand',
+  'Business of Building a Personal Brand',
+  'Art of Closing High Ticket Clients',
+  'Turning Strategic Visibility to 7 Figure Income Revenue',
 ];
 
 export function Challenges() {
+  const carousel = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  function goTo(index: number) {
+    const container = carousel.current;
+    const card = container?.children.item(index) as HTMLElement | null;
+    if (container && card) container.scrollTo({ left: card.offsetLeft - 20, behavior: "smooth" });
+  }
   return (
-    <section id="courses" className="bg-[#faf8fd] pt-20 lg:pt-[132px]">
-      <div className="px-4 text-center lg:-translate-x-[11px]" data-reveal>
-        <h2 className="font-serif text-[30px] leading-[1.3] font-bold tracking-[0.96px] text-plum sm:text-[48px] sm:leading-[44px]">
-          Choose Your Challenge
-        </h2>
-        <p className="mt-6 text-base font-medium tracking-[0.4856px] text-plum sm:mt-[50px] sm:text-[24.281px] sm:leading-[29.677px] lg:translate-x-[16px]">
-          Complete quests. Earn XP. Build your Legacy
-        </p>
-      </div>
-
-      <div className="mx-auto mt-12 max-w-[1440px] px-4 lg:mt-[66px] lg:px-[102px]">
-        <div className="grid grid-cols-1 justify-items-center gap-[15px] md:grid-cols-2 xl:grid-cols-3">
-          {courses.map((c) => (
-            <article
-              key={c.title}
-              className="relative w-full max-w-[394px] overflow-clip rounded-[12px] bg-white px-[18px] pt-[20px] pb-[29px]"
-              data-reveal-item
-            >
-              <div className="relative h-[214px] overflow-hidden rounded-[12px]">
-                <img
-                  src={A.imgRectangle6}
-                  alt=""
-                  className="absolute top-[-15.52%] left-0 h-[131.15%] w-[100.13%] max-w-none"
-                />
-                <div className="absolute inset-0 bg-black/20" />
+    <section id="courses" className="bg-[#f6f2f9] px-5 py-24 sm:px-8 lg:py-36">
+      <div className="mx-auto max-w-[1200px]">
+        <div className="grid gap-8 border-b border-plum/15 pb-10 lg:grid-cols-[1fr_360px] lg:items-end" data-reveal>
+          <div>
+            <p className="flex items-center gap-3 text-xs font-bold tracking-[0.18em] text-brand uppercase"><span className="h-px w-8 bg-brand" /> The Estelle curriculum</p>
+            <h2 className="mt-6 max-w-3xl font-serif text-4xl leading-[1.12] font-bold tracking-tight text-plum sm:text-6xl">Your next chapter starts here.</h2>
+          </div>
+          <p className="max-w-md text-base leading-7 text-plum/70">Twelve levels designed for your personal brand journey. Explore the courses and learn through questions, one step at a time.</p>
+        </div>
+        <div className="mt-8 flex items-center justify-between text-xs font-bold tracking-[0.14em] text-plum/55 uppercase"><span>Explore the curriculum</span><span>12 levels · ₦10,000 each</span></div>
+        <div className="mt-5 flex items-center justify-between gap-4 md:hidden">
+          <p className="flex items-center gap-2 text-sm font-semibold text-brand"><Sparkles className="size-4" aria-hidden="true" /> Swipe to explore</p>
+          <span className="rounded-full bg-plum px-3 py-1 text-xs font-bold text-white" aria-live="polite">{String(active + 1).padStart(2, "0")} / 12</span>
+        </div>
+        <div ref={carousel} role="region" aria-label="Course levels, swipe or use the navigation buttons" tabIndex={0}
+          onScroll={(event) => { const el = event.currentTarget; const cards = Array.from(el.children) as HTMLElement[]; const closest = cards.reduce((best, card, index) => Math.abs(card.offsetLeft - 20 - el.scrollLeft) < Math.abs(cards[best].offsetLeft - 20 - el.scrollLeft) ? index : best, 0); setActive(closest); }}
+          className="relative -mx-5 mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-scrollbar]:hidden md:mx-0 md:mt-5 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
+          {courses.map((title, index) => (
+            <article key={title} className="group flex min-h-[220px] w-[85%] shrink-0 snap-start flex-col rounded-[18px] md:w-auto border border-[#e8dfee] bg-white p-6 shadow-[0_8px_30px_rgba(52,30,76,0.035)] transition duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_16px_40px_rgba(52,30,76,0.09)]">
+              <div className="flex items-start justify-between gap-4">
+                <span className="grid size-12 place-items-center rounded-xl bg-[#f2ecf7] font-serif text-lg font-bold text-brand">{String(index + 1).padStart(2, "0")}</span>
+                <span className="text-xs font-bold tracking-[0.12em] text-plum/45 uppercase">Level {index + 1}</span>
               </div>
-              <div className="px-[17px]">
-                <div className="mt-[27px] flex items-start justify-between">
-                  <p className="text-base leading-[1.48] font-medium text-plum">{c.level}</p>
-                  <span className="relative -mt-[7px] mr-[-8px] flex h-[30px] w-[92px] items-center rounded-[14.87px] bg-gold/42 pl-[30px] text-[12px] leading-[1.48] font-medium text-plum">
-                    {c.xp && <img src={A.imgLightning} alt="" className="absolute top-[8px] left-[12px] size-[14px]" />}
-                    {c.tag}
-                  </span>
-                </div>
-                <h3 className="mt-[14px] min-h-[62px] text-[24px] leading-[1.3] font-semibold whitespace-pre-wrap text-plum">{c.title}</h3>
-                <div className="mt-[16px] flex items-center gap-[24px]">
-                  <div className="flex items-center gap-[8px]">
-                    <img src={A.imgClock} alt="" className="size-[28px]" />
-                    <span className="text-base leading-[1.48] font-medium text-plum">{c.time}</span>
-                  </div>
-                  <div className="flex items-center gap-[6px]">
-                    <img src={c.dot} alt="" className="size-[8px]" />
-                    <span className="text-base leading-[1.48] font-medium text-plum">{c.difficulty}</span>
-                  </div>
-                </div>
-                <a
-                  href="#"
-                  className={`btn-effect mt-[29px] flex h-[70px] items-center justify-center rounded-[12px] text-[24px] leading-[1.48] font-bold transition-transform hover:-translate-y-0.5 ${
-                    c.locked ? "bg-brand text-page drop-shadow-[0px_2px_1px_#7851a9]" : "bg-gold text-black drop-shadow-[0px_2px_1px_#f4d03e]"
-                  }`}
-                >
-                  {c.locked ? "Unlock Access" : "Start Challenge"}
-                </a>
-              </div>
+              <h3 className="mt-6 max-w-[290px] text-lg leading-snug font-semibold text-plum">{title}</h3>
+              <div className="mt-auto flex items-center justify-between gap-3 border-t border-plum/8 pt-4 text-sm"><span className="text-plum/55">Question-based course</span><span className="font-bold text-plum">₦10,000</span></div>
             </article>
           ))}
         </div>
-
-        <a href="#" className="group mt-10 inline-flex items-center gap-[24px] lg:mt-[59px] lg:ml-[9px]">
-          <span className="font-poppins text-[22px] font-medium text-plum sm:text-[29.78px]">View More</span>
-          <span className="flex h-[20.836px] w-[24.309px] items-center justify-center transition-transform group-hover:translate-x-1">
-            <span className="block h-[24.309px] w-[20.836px] flex-none rotate-90">
-              <img src={A.imgVector} alt="" className="block size-full max-w-none" />
-            </span>
-          </span>
-        </a>
+        <div className="mt-3 flex items-center justify-between gap-4 md:hidden">
+          <div className="flex flex-1 gap-1" aria-hidden="true">{courses.map((course, index) => <span key={course} className={`h-1 flex-1 rounded-full ${index === active ? "bg-brand" : "bg-plum/15"}`} />)}</div>
+          <div className="flex gap-2">
+            <button type="button" aria-label="Previous course" disabled={active === 0} onClick={() => goTo(active - 1)} className="grid size-10 place-items-center rounded-full border border-plum/15 bg-white text-plum disabled:opacity-35"><ArrowLeft className="size-4" /></button>
+            <button type="button" aria-label="Next course" disabled={active === courses.length - 1} onClick={() => goTo(active + 1)} className="grid size-10 place-items-center rounded-full bg-plum text-white disabled:opacity-35"><ArrowRight className="size-4" /></button>
+          </div>
+        </div>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-5 rounded-[18px] bg-plum px-6 py-6 text-white sm:px-8"><div><p className="text-xs font-bold tracking-[0.14em] text-gold uppercase">The complete journey</p><p className="mt-2 text-lg font-semibold">All 12 courses for ₦100,000</p><p className="mt-1 text-sm text-white/65">Save ₦20,000 with the bundle.</p></div><a href="#pricing" className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-gold px-6 font-bold text-plum transition hover:brightness-105">Explore pricing <span aria-hidden="true">→</span></a></div>
       </div>
     </section>
   );

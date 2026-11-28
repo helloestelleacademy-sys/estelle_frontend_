@@ -86,58 +86,6 @@ export type Profile = {
   lastActive?: string;
   /** Mission steps already rewarded, e.g. "craft-your-creator-bio:quiz", so XP is never paid twice. */
   rewarded?: string[];
+  taskSubmitted?: boolean;
+  answers?: number[];
 };
-
-function dayKey(d = new Date()) {
-  return d.toISOString().slice(0, 10);
-}
-
-/** Pays XP once per step, bumps the streak once per day, and marks the mission done when its task is verified. */
-export function recordProgress(p: Profile, missionId: string, step: "quiz" | "task", xp: number): Profile {
-  const key = `${missionId}:${step}`;
-  if (p.rewarded?.includes(key)) return p;
-  const today = dayKey();
-  const yesterday = dayKey(new Date(Date.now() - 864e5));
-  const streak = p.lastActive === today ? p.streak : p.lastActive === yesterday ? p.streak + 1 : 1;
-  return {
-    ...p,
-    xp: p.xp + xp,
-    streak,
-    lastActive: today,
-    rewarded: [...(p.rewarded ?? []), key],
-    completed: step === "task" && !p.completed.includes(missionId) ? [...p.completed, missionId] : p.completed,
-  };
-}
-
-const KEY = "estelle.profile";
-
-export function loadProfile(): Profile | null {
-  try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as Profile) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function saveProfile(p: Profile) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(p));
-  } catch {
-    /* storage blocked — the session still works in memory */
-  }
-}
-
-export function saveName(name: string) {
-  try {
-    localStorage.setItem("estelle.name", name);
-  } catch {}
-}
-
-export function loadName(): string | undefined {
-  try {
-    return localStorage.getItem("estelle.name") || undefined;
-  } catch {
-    return undefined;
-  }
-}

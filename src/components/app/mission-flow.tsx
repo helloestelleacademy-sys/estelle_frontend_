@@ -1,34 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { api, session, setAccount, ApiError } from "@/lib/api";
 import { ArrowLeft, Award, Check, CheckCircle2, Circle, Clock, Gem, Link2, PenTool, Sparkles, Target, X, XCircle, Zap } from "lucide-react";
-import { recordProgress, saveProfile, unitOne, type Profile } from "@/lib/journey";
-import { missionContent } from "@/lib/missions";
-import { useLocalValue } from "@/lib/use-local";
+import { unitOne, type Profile } from "@/lib/journey";
+import type { MissionContent } from "@/lib/missions";
 import { cn } from "@/lib/utils";
 
 type Phase = "brief" | "quiz" | "quizDone" | "task" | "taskDone";
 
 export function MissionFlow({ missionId }: { missionId: string }) {
   const router = useRouter();
-  const raw = useLocalValue("estelle.profile");
-  const stored = useMemo<Profile | null | undefined>(() => {
-    if (raw === undefined) return undefined;
-    try {
-      return raw ? (JSON.parse(raw) as Profile) : null;
-    } catch {
-      return null;
-    }
-  }, [raw]);
+  const [loadError, setLoadError] = useState("");
+  const [ready, setReady] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const current = profile ?? stored ?? null;
-
-  const index = unitOne.missions.findIndex((m) => m.id === missionId);
-  const mission = unitOne.missions[index];
-  const content = missionContent[missionId];
-
+  const [content, setContent] = useState<MissionContent | null>(null);
+  const [answers, setAnswers] = useState<number[]>([]);
+  const [busy, setBusy] = useState(false);
   const [phase, setPhase] = useState<Phase>("brief");
   const [q, setQ] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -37,15 +27,29 @@ export function MissionFlow({ missionId }: { missionId: string }) {
   const [steps, setSteps] = useState<boolean[]>([]);
   const [link, setLink] = useState("");
   const [linkError, setLinkError] = useState("");
+  useEffect(() => { (async () => {
+    try {
+      const user = await session(); setAccount(user);
+      const { profile } = await api<{profile: Profile}>("/auth/journey", {}, true);
+      setProfile(profile);
+      const result = await api<{content: MissionContent}>(`/auth/journey/content/${missionId}`, {}, true);
+      setContent(result.content);
+      const saved = profile.answers || []; setAnswers(saved); setQ(Math.min(saved.length, 2));
+      setReady(true);
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) router.replace("/sign-in");
+      else if (err instanceof ApiError && err.status === 403) router.replace("/onboarding");
+      else setLoadError("Unable to load your account. Please refresh and try again.");
+    }
+  })(); }, [router, missionId]);
+  const current = profile;
 
-  function award(step: "quiz" | "task", xp: number) {
-    if (!current) return;
-    const next = recordProgress(current, missionId, step, xp);
-    saveProfile(next);
-    setProfile(next);
-  }
+  const index = unitOne.missions.findIndex((m) => m.id === missionId);
+  const mission = unitOne.missions[index];
 
-  if (stored === undefined) return <div className="min-h-dvh bg-[#faf8fd]" />;
+
+
+  if (!ready || !profile) return <div className="min-h-dvh bg-[#faf8fd] p-8" role="status">{loadError || "Loading your account…"}</div>;
   if (!mission || !content) {
     return (
       <Shell title="Mission" onBack={() => router.push("/path")}>
@@ -159,12 +163,17 @@ export function MissionFlow({ missionId }: { missionId: string }) {
             </p>
           )}
         </div>
+        {loadError && <p role="alert" className="mt-4 text-red-700">{loadError}</p>}
         <BottomBar>
           {!submitted ? (
             <PrimaryButton
-              disabled={picked === null}
-              onClick={() => {
-                setSubmitted(true);
+              disabled={picked === null || busy}
+              onClick={async () => {
+                setBusy(true); setLoadError("");
+                try {
+                  const result = await api<{profile: Profile}>("/auth/journey/answer", {method: "PATCH", body: JSON.stringify({index: q, answer: picked})}, true);
+                  setAnswers(result.profile.answers || []); setProfile(result.profile); setSubmitted(true);
+                } catch { setLoadError("Could not save your answer. Please try again."); return; } finally { setBusy(false); }
                 if (picked === question.answer) setCorrect((c) => c + 1);
               }}
             >
@@ -173,10 +182,14 @@ export function MissionFlow({ missionId }: { missionId: string }) {
           ) : (
             <PrimaryButton
               tone="gold"
-              onClick={() => {
+              disabled={busy}
+              onClick={async () => {
                 if (isLast) {
-                  award("quiz", content.quiz.xp);
-                  setPhase("quizDone");
+                  setBusy(true); setLoadError("");
+                  try {
+                    const result = await api<{profile: Profile; correct: number}>("/auth/journey/quiz", {method: "POST", body: JSON.stringify({answers})}, true);
+                    setProfile(result.profile); setCorrect(result.correct); setPhase("quizDone");
+                  } catch { setLoadError("Could not save your quiz. Please try again."); } finally { setBusy(false); }
                 } else {
                   setQ(q + 1);
                   setPicked(null);
@@ -207,12 +220,12 @@ export function MissionFlow({ missionId }: { missionId: string }) {
 
   /* ---------------- TASK ---------------- */
   const doneSteps = steps.filter(Boolean).length;
-  const verified = phase === "taskDone";
+  const verified = phase === "taskDone" || !!current?.taskSubmitted;
   const pct = verified ? 100 : Math.round(((1 + doneSteps / content.task.steps.length) / 2) * 100);
   return (
     <Shell title={title} onBack={() => router.push("/path")} xp={`+${content.task.xp} XP`} xpIcon={<Gem className="size-4 text-sky-500" />}>
       <Progress label="Mission progress" value={pct} max={100} suffix={`${pct}%`} tone={verified ? "gold" : "brand"} />
-      <p className="mt-2 text-xs text-plum/55">{verified ? "Mission complete" : "Knowledge check done · action task left"}</p>
+      <p className="mt-2 text-xs text-plum/55">{verified ? "Task submitted · review pending" : "Knowledge check done · action task left"}</p>
 
       <section className="step-in relative mt-7 overflow-hidden rounded-[16px] border border-plum/8 bg-white p-5 pl-6">
         <span aria-hidden className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-brand to-[#a77de0]" />
@@ -245,15 +258,17 @@ export function MissionFlow({ missionId }: { missionId: string }) {
       {!verified ? (
         <form
           className="mt-6"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            if (!content.task.linkPattern.test(link.trim())) {
+            if (!/^https?:\/\/(www\.)?linkedin\.com\/(posts|feed\/update)\/\S+$/i.test(link.trim())) {
               setLinkError("That doesn't look like a LinkedIn post link. It should start with linkedin.com/posts/ or linkedin.com/feed/update/.");
               return;
             }
-            // TODO: send to estelle-main-backend for review; today the link is only format-checked here.
-            award("task", content.task.xp);
-            setPhase("taskDone");
+            setBusy(true); setLinkError("");
+            try {
+              const result = await api<{profile: Profile}>("/auth/journey/task", {method: "POST", body: JSON.stringify({link: link.trim()})}, true);
+              setProfile(result.profile); setPhase("taskDone");
+            } catch { setLinkError("Could not save your submission. Please try again."); } finally { setBusy(false); }
           }}
         >
           <label htmlFor="post-link" className="sr-only">
@@ -275,7 +290,7 @@ export function MissionFlow({ missionId }: { missionId: string }) {
             />
           </div>
           {linkError && <p className="mt-2 text-sm text-[#b91c1c]">{linkError}</p>}
-          <PrimaryButton className="mt-4" disabled={!link.trim()}>
+          <PrimaryButton className="mt-4" disabled={!link.trim() || busy}>
             Submit task
           </PrimaryButton>
           <p className="mx-auto mt-5 flex w-fit items-center gap-2 rounded-full bg-brand/[0.06] px-4 py-2 text-sm font-semibold text-brand">
@@ -285,11 +300,8 @@ export function MissionFlow({ missionId }: { missionId: string }) {
       ) : (
         <div className="step-in mt-6">
           <p className="flex items-center gap-2 rounded-[12px] border border-[#86efac] bg-[#f0fdf4] px-4 py-4 font-semibold text-[#166534]">
-            <CheckCircle2 className="size-5" /> Link received — your post is in for review.
+            <CheckCircle2 className="size-5" /> Link submitted. Review is not available yet.
           </p>
-          <div className="pop-in mx-auto mt-6 flex w-fit items-center gap-2 rounded-full bg-gold/25 px-4 py-2 font-semibold text-plum">
-            <Sparkles className="size-4 text-[#d4a300]" /> You earned +{content.task.xp} XP!
-          </div>
           <PrimaryButton className="mt-6" onClick={() => router.push("/path")}>
             Back to your path
           </PrimaryButton>
