@@ -42,13 +42,13 @@ export function Hero() {
           <div className="flex items-center gap-2 sm:gap-[20.501px]">
             <a
               href="/sign-in"
-              className="flex h-10 items-center justify-center rounded-[10.251px] border-2 border-plum px-4 text-base font-medium text-plum transition-colors hover:bg-plum/5 sm:h-[51.253px] sm:w-[153.758px] sm:text-[21.642px]"
+              className="flex h-11 items-center justify-center rounded-[10.251px] border-2 border-plum px-3 text-sm font-medium sm:px-4 text-plum transition-colors hover:bg-plum/5 sm:h-[51.253px] sm:w-[153.758px] sm:text-[21.642px]"
             >
               Login
             </a>
             <a
               href="/create-account"
-              className="flex h-10 items-center justify-center rounded-[10.251px] bg-gold px-4 text-base font-medium text-plum transition-transform hover:-translate-y-0.5 sm:h-[51.253px] sm:w-[153.758px] sm:text-[21.642px]"
+              className="flex h-11 items-center justify-center rounded-[10.251px] bg-gold px-3 text-sm font-medium sm:px-4 text-plum transition-transform hover:-translate-y-0.5 sm:h-[51.253px] sm:w-[153.758px] sm:text-[21.642px]"
             >
               Sign Up
             </a>
@@ -57,7 +57,7 @@ export function Hero() {
 
         <div className="flex flex-col gap-10 pt-12 pb-10 lg:flex-row lg:items-start lg:justify-between lg:gap-0 lg:pt-[130px] lg:pb-0">
           {/* Left column */}
-          <div className="lg:w-[688px] lg:shrink-0">
+          <div className="text-center lg:w-[688px] lg:shrink-0 lg:text-left">
             <h1
               className="relative font-serif text-[32px] leading-[1.2] font-bold text-plum sm:text-[56px] lg:-ml-[2px] lg:text-[64px]"
               data-reveal
@@ -71,10 +71,10 @@ export function Hero() {
               </span>
             </h1>
             <p
-              className="mt-6 max-w-[544px] text-lg leading-[1.42] text-plum sm:text-[24px] sm:leading-[34px] lg:mt-[36px] lg:ml-[6px]"
+              className="mx-auto mt-6 max-w-[544px] text-lg leading-[1.42] text-plum sm:text-[24px] sm:leading-[34px] lg:mt-[36px] lg:ml-[6px]"
               data-reveal
             >
-              Attract global opportunities, become an influencer, and transform your personal brand through guided
+              Attract global opportunities, build influence, and transform your personal brand through guided
               courses and resources.
             </p>
 
